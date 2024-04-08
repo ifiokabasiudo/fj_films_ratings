@@ -24,7 +24,7 @@ export default function Home() {
     if (value < 5) {
       setShowModal(true);
     } else {
-      router.push("https://instagram.com");
+      router.push("#");
     }
   };
 
