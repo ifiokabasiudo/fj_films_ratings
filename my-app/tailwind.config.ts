@@ -10,7 +10,7 @@ const config: Config = {
     extend: {
       backgroundImage: {
         
-          'bg-plumber': "url('/public/image3.jpg')",
+          'bg-plumber': "url('/public/image3.png')",
           // 'footer-texture': "url('/img/footer-texture.png')",
         
       },
