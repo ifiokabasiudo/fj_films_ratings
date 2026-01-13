@@ -6,12 +6,23 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useSafeAction } from "./hooks/useSafeAction";
 import { ToastContainer } from "react-toastify";
+import { BiChevronDown } from "react-icons/bi";
+
+const services = [
+  { item: "Photography" },
+  { item: "Videography" },
+  { item: "Digital Marketing" },
+  { item: "Podcast Engineering" },
+  { item: "Broadcast Integration" },
+];
 
 export default function Home() {
   const [currentValue, setCurrentValue] = useState(0);
   const [hoverValue, setHoverValue] = useState(undefined);
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState("");
+  const [service, setService] = useState(services[0].item);
+  const [serviceOpen, setServiceOpen] = useState(false);
   const [dp, setDp] = useState<File | null>(null);
   // const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -30,7 +41,9 @@ export default function Home() {
   const handleSubmit = async () => {
     await run(
       async () => {
-        if (!name || currentValue === 0) return;
+        if (!name || currentValue === 0 || !service) {
+          throw new Error("Name, rating, and service are required");
+        }
 
         // setLoading(true);
 
@@ -64,6 +77,7 @@ export default function Home() {
           message,
           rating: currentValue,
           avatar_url: avatarUrl,
+          service,
         });
 
         if (error) {
@@ -74,6 +88,7 @@ export default function Home() {
           setMessage("");
           setDp(null);
           setCurrentValue(0);
+          setService(services[0].item);
         }
 
         // setLoading(false);
@@ -165,6 +180,35 @@ export default function Home() {
                       className="h-full w-full rounded-[7px] border border-gray-400 px-3 py-2.5"
                     />
                   </div>
+                  <div className="mb-5 relative">
+                    <label className="block mb-1">Service</label>
+
+                    <button
+                      type="button"
+                      onClick={() => setServiceOpen((prev) => !prev)}
+                      className="flex justify-between items-center w-full text-left rounded-[7px] border border-gray-400 px-3 py-2.5 bg-white"
+                    >
+                      {service}
+                      <BiChevronDown size={20}/>
+                    </button>
+
+                    {serviceOpen && (
+                      <ul className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg">
+                        {services.map((s) => (
+                          <li
+                            key={s.item}
+                            onClick={() => {
+                              setService(s.item);
+                              setServiceOpen(false);
+                            }}
+                            className="px-4 py-2 cursor-pointer hover:bg-gray-100"
+                          >
+                            {s.item}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                   <div className="relative w-full min-w-[200px]">
                     <label>Message</label>
                     <textarea
@@ -178,14 +222,18 @@ export default function Home() {
                   <div className="flex items-center justify-end pt-6 gap-2">
                     <button
                       disabled={isLoading}
-                      className={`text-white bg-rose-600 font-bold rounded-md uppercase px-6 py-3 text-sm outline-none focus:outline-none ease-linear transition-all duration-150 ${isLoading && "bg-opacity-50 cursor-not-allowed"}`}
+                      className={`text-white bg-rose-600 font-bold rounded-md uppercase px-6 py-3 text-sm outline-none focus:outline-none ease-linear transition-all duration-150 ${
+                        isLoading && "bg-opacity-50 cursor-not-allowed"
+                      }`}
                       type="button"
                       onClick={() => setShowModal(false)}
                     >
                       Close
                     </button>
                     <button
-                      className={`bg-emerald-500 text-white font-bold uppercase text-sm px-6 py-3 rounded ${isLoading && "bg-opacity-50 cursor-not-allowed"}`}
+                      className={`bg-emerald-500 text-white font-bold uppercase text-sm px-6 py-3 rounded ${
+                        isLoading && "bg-opacity-50 cursor-not-allowed"
+                      }`}
                       type="button"
                       disabled={isLoading}
                       onClick={handleSubmit}
